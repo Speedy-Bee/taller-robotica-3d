@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Taller: Diseño e impresión 3D, Robótica y MicroApps con Claude</title>
+  <meta name="description" content="Plan, módulos con video, archivos y tareas del taller de robótica, impresión 3D y microapps con Claude.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2312161f'/%3E%3Ccircle cx='11' cy='14' r='3' fill='%23ff6b2c'/%3E%3Ccircle cx='21' cy='14' r='3' fill='%23ff6b2c'/%3E%3Crect x='9' y='21' width='14' height='3' rx='1.5' fill='%23f6f4ef'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+  <div id="demo-banner" class="demo-banner" hidden>
+    Modo demo: los datos son de prueba y se guardan solo en este navegador. Configurá Firebase en <code>js/config.js</code> para usarlo de verdad.
+    <button id="btn-reiniciar-demo" class="link">Reiniciar demo</button>
+  </div>
+  <header class="barra-top">
+    <a class="marca" href="#/">
+      <span class="logo" aria-hidden="true"><i></i><i></i></span>
+      <span>Taller <b>3D · Robótica · Claude</b></span>
+    </a>
+    <button class="menu-movil" aria-label="Abrir menú" onclick="document.body.classList.toggle('menu-abierto')">☰</button>
+    <nav id="nav-links" class="nav-links" onclick="document.body.classList.remove('menu-abierto')"></nav>
+    <div id="nav-usuario" class="nav-usuario"></div>
+  </header>
+  <main id="vista" class="contenedor"><div class="cargando">Cargando…</div></main>
+  <footer class="pie-pagina contenedor">
+    Taller de Diseño e impresión 3D, Robótica y MicroApps con Claude · Enero 2027
+  </footer>
+  <noscript><p class="contenedor">Este sitio necesita JavaScript.</p></noscript>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

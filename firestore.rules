@@ -1,0 +1,100 @@
+rules_version = '2';
+
+// Reglas de seguridad del sitio del taller.
+// IMPORTANTE: reemplazá TU_EMAIL@gmail.com por tu email de admin (el mismo que en js/config.js).
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function logueado() { return request.auth != null; }
+
+    function esAdmin() {
+      return logueado()
+        && request.auth.token.email_verified == true
+        && request.auth.token.email.lower() in ['tu_email@gmail.com'];
+    }
+
+    function perfil() {
+      return get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data;
+    }
+
+    function esEstudiante() {
+      return esAdmin()
+        || (logueado()
+            && exists(/databases/$(database)/documents/usuarios/$(request.auth.uid))
+            && perfil().rol == 'estudiante');
+    }
+
+    // ---------- Usuarios ----------
+    match /usuarios/{uid} {
+      allow read: if esAdmin() || (logueado() && request.auth.uid == uid);
+
+      // Cada persona crea su propio perfil, siempre como "pendiente" (o "admin" si es el email de admin).
+      allow create: if logueado() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['nombre', 'email', 'rol', 'creado'])
+        && request.resource.data.nombre is string && request.resource.data.nombre.size() <= 100
+        && request.resource.data.email == request.auth.token.email
+        && (request.resource.data.rol == 'pendiente' || (request.resource.data.rol == 'admin' && esAdmin()));
+
+      // La persona puede cambiar su nombre; nunca su rol ni su email.
+      allow update: if esAdmin()
+        || (logueado() && request.auth.uid == uid
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['nombre', 'creado'])
+            && request.resource.data.nombre is string && request.resource.data.nombre.size() <= 100);
+
+      allow delete: if esAdmin();
+    }
+
+    // ---------- Contenido que gestiona el admin ----------
+    match /modulos/{id} {
+      allow read: if esEstudiante();
+      allow write: if esAdmin();
+    }
+    match /recursos/{id} {
+      allow read: if esEstudiante();
+      allow write: if esAdmin();
+    }
+    match /avisos/{id} {
+      allow read: if esEstudiante();
+      allow write: if esAdmin();
+    }
+    match /tareas/{id} {
+      allow read: if esAdmin() || (esEstudiante() && resource.data.publicada == true);
+      allow write: if esAdmin();
+    }
+
+    // ---------- Entregas ----------
+    // Id del documento: <tareaId>_<uid>. Cada estudiante solo ve y escribe las suyas.
+    match /entregas/{id} {
+      function camposEstudiante() {
+        return ['tareaId', 'uid', 'nombre', 'email', 'texto', 'link', 'archivoUrl', 'archivoNombre', 'enviado', 'estado'];
+      }
+      function entregaValida() {
+        let d = request.resource.data;
+        return d.uid == request.auth.uid
+          && id == d.tareaId + '_' + request.auth.uid
+          && d.estado == 'enviada'
+          && d.texto is string && d.texto.size() <= 5000
+          && d.link is string && d.link.size() <= 1000
+          && d.archivoUrl is string && d.archivoUrl.size() <= 2000
+          && exists(/databases/$(database)/documents/tareas/$(d.tareaId));
+      }
+
+      allow read: if esAdmin() || (logueado() && resource.data.uid == request.auth.uid);
+
+      allow create: if esEstudiante()
+        && request.resource.data.keys().hasOnly(camposEstudiante())
+        && entregaValida();
+
+      // El estudiante puede corregir su entrega mientras no esté revisada.
+      // No puede tocar la nota ni la devolución.
+      allow update: if esAdmin()
+        || (esEstudiante()
+            && resource.data.uid == request.auth.uid
+            && resource.data.estado != 'revisada'
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(camposEstudiante())
+            && entregaValida());
+
+      allow delete: if esAdmin();
+    }
+  }
+}

@@ -1,0 +1,25 @@
+Quiero una aplicación web en un solo archivo HTML para ver en tiempo real los datos de mi robot, que llegan por Bluetooth de bajo consumo (BLE) usando la API Web Bluetooth.
+
+Datos de conexión:
+- El robot es una placa ESP32 con el servicio Nordic UART: 6e400001-b5a3-f393-e0a9-e50e24dcca9e.
+- Los datos llegan como notificaciones de la característica 6e400003-b5a3-f393-e0a9-e50e24dcca9e.
+- El nombre del robot empieza con "SPDB-".
+
+Formato: una línea de texto por segundo, terminada en salto de línea, como esta: mi=120,md=118,dist=23,bat=7.4
+(mi y md: velocidad de cada motor de -255 a 255; dist: distancia en cm; bat: batería en volts).
+Cada línea puede llegar partida en varios paquetes: acumulá el texto hasta el salto de línea antes de procesarlo, e ignorá líneas incompletas o con errores.
+
+Qué mostrar:
+- El valor actual de cada variable en tarjetas grandes.
+- Un indicador que se ponga rojo si la distancia es menor a 10 cm.
+- La batería en amarillo por debajo de ___ V y en rojo por debajo de ___ V (que se puedan cambiar arriba en el código).
+- Un gráfico de la distancia de los últimos 60 segundos.
+
+Funcionamiento:
+- Primero tiene que andar con datos simulados, con un interruptor "Simulación".
+- Un botón "Conectar robot" y un estado visible: desconectado, conectando o conectado.
+- Si el navegador no soporta Bluetooth, un mensaje claro que diga que use Chrome o Edge.
+- Si se corta la conexión, avisar y permitir reconectar.
+- Sin librerías externas. Diseño simple, legible en una notebook, textos en español.
+
+Al final, explicame en pocos pasos cómo probarla con mi robot.

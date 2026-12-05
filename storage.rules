@@ -1,0 +1,17 @@
+rules_version = '2';
+// Solo se usa si activás USAR_STORAGE = true en js/config.js (requiere el plan Blaze).
+// Cada estudiante puede subir archivos de hasta 20 MB a su propia carpeta; el admin ve todo.
+service firebase.storage {
+  match /b/{bucket}/o {
+    function esAdmin() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email.lower() in ['tu_email@gmail.com'];
+    }
+    match /entregas/{uid}/{tareaId}/{archivo} {
+      allow read: if esAdmin() || (request.auth != null && request.auth.uid == uid);
+      allow create: if request.auth != null && request.auth.uid == uid
+        && request.resource.size < 20 * 1024 * 1024;
+    }
+  }
+}
