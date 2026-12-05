@@ -11,18 +11,18 @@
   <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
   <meta property="og:title" content="Club de Verano Tech SpeedyBee">
   <meta property="og:image" content="img/logo-speedybee.png">
-  <meta name="theme-color" content="#12161f">
+  <meta name="theme-color" content="#0b0b0b">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/estilos.css?v=5">
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/estilos.css?v=6">
 </head>
 <body>
   <div id="demo-banner" class="demo-banner" hidden>
     Modo demo: los datos son de prueba y se guardan solo en este navegador. Configurá Firebase en <code>js/config.js</code> para usarlo de verdad.
     <button id="btn-reiniciar-demo" class="link">Reiniciar demo</button>
   </div>
-  <header class="barra-top">
+  <header class="barra-top" id="barra-top">
     <a class="marca" href="#/">
       <img class="logo" src="img/abeja-96.png" alt="" width="34" height="34">
       <span>Club de Verano <b>Tech SpeedyBee</b></span>
@@ -32,10 +32,22 @@
     <div id="nav-usuario" class="nav-usuario"></div>
   </header>
   <main id="vista" class="contenedor"><div class="cargando">Cargando…</div></main>
-  <footer class="pie-pagina contenedor">
-    Club de Verano Tech SpeedyBee · Diseño e impresión 3D, Robótica y MicroApps con Claude · Enero 2027
+  <footer class="pie-pagina">
+    <div class="contenedor">
+      <p class="pie-marca" data-split>SpeedyBee<span>.</span></p>
+      <div class="pie-fila">
+        <span>Club de Verano Tech · Enero 2027</span>
+        <span>Diseño e impresión 3D · Robótica · MicroApps con Claude</span>
+        <a href="#/plan">Plan del curso ↗</a>
+      </div>
+    </div>
   </footer>
   <noscript><p class="contenedor">Este sitio necesita JavaScript.</p></noscript>
-  <script type="module" src="js/app.js?v=5"></script>
+  <!-- GSAP: animaciones (si no carga, el sitio funciona igual, sin animar) -->
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/ScrollTrigger.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/SplitText.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/ScrambleTextPlugin.min.js" defer></script>
+  <script type="module" src="js/app.js?v=6"></script>
 </body>
 </html>

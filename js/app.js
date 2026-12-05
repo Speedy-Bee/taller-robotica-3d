@@ -1,6 +1,7 @@
-import { api } from "./api.js?v=5";
-import { CURSO, MODULOS } from "./curso.js?v=5";
-import { CARPETA_ARCHIVOS } from "./config.js?v=5";
+import { api } from "./api.js?v=6";
+import { CURSO, MODULOS } from "./curso.js?v=6";
+import { CARPETA_ARCHIVOS } from "./config.js?v=6";
+import { animar } from "./animaciones.js?v=6";
 
 // ---------- utilidades ----------
 const $ = (sel, raiz = document) => raiz.querySelector(sel);
@@ -77,7 +78,7 @@ function pintarNav() {
     .join("");
   $("#nav-usuario").innerHTML = u
     ? `<span class="quien" title="${h(u.email)}">${h(u.nombre)}</span>${esAdmin() ? '<b class="chip">admin</b>' : ""}<button class="btn chico fantasma" id="btn-salir">Salir</button>`
-    : `<a class="btn chico" href="#/entrar">Entrar</a>`;
+    : `<a class="btn amarillo" href="#/entrar">Entrar</a>`;
   $("#btn-salir")?.addEventListener("click", async () => { await api.salir(); location.hash = "#/"; });
   $("#demo-banner").hidden = api.modo !== "demo";
 }
@@ -104,12 +105,19 @@ async function router() {
   const [ruta, ...resto] = location.hash.replace(/^#\/?/, "").split("/");
   pintarNav();
   const fn = rutas[ruta] || vistaInicio;
+  const y = window.scrollY, misma = router.ultima === location.hash;
+  router.ultima = location.hash;
+  vista.classList.add("contenedor");
   vista.innerHTML = `<div class="cargando">Cargando…</div>`;
   try { await fn(...resto); } catch (e) {
     console.error(e);
     vista.innerHTML = `<section class="caja error"><h2>No se pudo cargar</h2><p>${h(errorTexto(e))}</p></section>`;
   }
-  window.scrollTo(0, 0);
+  // La portada ocupa todo el ancho; el resto de las páginas, el contenedor.
+  vista.classList.toggle("contenedor", !vista.querySelector(".portada"));
+  document.body.classList.remove("oscuro", "menu-abierto");
+  window.scrollTo(0, misma ? y : 0);
+  animar();
 }
 
 // ---------- vistas públicas ----------
@@ -143,28 +151,108 @@ async function vistaInicio() {
     panel = pendienteHTML();
   }
 
+  const fechaCorta2 = (m) => m.numero === 0 ? "Antes del 4 ene" : m.fecha.replace(/^Lunes (\d+) de (\w+) de \d+$/, (_, d, mes) => `Lun ${d} ${mes.slice(0, 3)}`);
+  const destino = (m) => (esEstudiante() ? `#/modulos/${m.id}` : "#/plan");
+  const circulo = (id, texto) => `
+    <svg class="circulo" viewBox="0 0 330 330" aria-hidden="true">
+      <defs><path id="${id}" d="M165,165 m-128,0 a128,128 0 1,1 256,0 a128,128 0 1,1 -256,0"/></defs>
+      <text><textPath href="#${id}" textLength="800" lengthAdjust="spacing">${texto}</textPath></text>
+    </svg>`;
+
   vista.innerHTML = `
-    <section class="hero">
-      <div class="hero-texto">
-      <p class="eyebrow">${h(CURSO.subtitulo)} · ${h(CURSO.docente)}</p>
-      <h1>${h(CURSO.nombreSitio)}</h1>
-      <p class="subtitulo-hero">${h(CURSO.titulo)}</p>
-      <p class="lead">${h(CURSO.proposito)}</p>
-      <div class="acciones">
-        ${u ? (esEstudiante() ? `<a class="btn" href="#/modulos">Ir a los módulos</a>` : "") : `<a class="btn" href="#/entrar">Entrar o registrarme</a>`}
-        <a class="btn fantasma" href="#/plan">Ver el plan completo</a>
-      </div>
-      </div>
-      <img class="hero-logo" src="img/logo-speedybee.png" alt="SpeedyBee Electrónica y Robótica" width="900" height="703">
-    </section>
-    ${panel}
-    <section class="caja">
-      <h2>Recorrido del taller</h2>
-      <ol class="recorrido">
-        ${MODULOS.map((m) => `
-          <li><span class="num">${m.numero}</span><div><b>${h(m.titulo)}</b><small>${h(m.fecha)}</small><p>${h(m.resumen)}</p></div></li>`).join("")}
-      </ol>
-    </section>`;
+    <div class="portada">
+      <section class="seccion clara hero-portada">
+        <div class="contenedor">
+          <img class="hero-abeja" src="img/abeja-192.png" alt="" width="92" height="92" data-flotar>
+          <p class="eyebrow" data-reveal>${h(CURSO.subtitulo)} · Cupo 10</p>
+          <h1 class="titulo-grande" data-split>${h(CURSO.nombreSitio)}</h1>
+          <p class="lead" data-reveal>${h(CURSO.titulo)}. Armás, soldás y programás un robot real, le diseñás e imprimís una pieza propia y construís con Claude una app que muestra en vivo qué hace.</p>
+          <div class="acciones" data-reveal>
+            ${u ? (esEstudiante() ? `<a class="btn amarillo" href="#/modulos">Ir a los módulos</a>` : "") : `<a class="btn amarillo" href="#/entrar">Inscribirme</a>`}
+            <a class="btn" href="#/plan">Ver el plan</a>
+          </div>
+        </div>
+        <div class="marquesina" aria-label="Módulos del taller">
+          <div class="marquesina-pista">
+            ${MODULOS.map((m) => `
+              <a class="tarjeta-modulo" href="${destino(m)}">
+                <span class="pastilla">${m.numero === 0 ? "Previa" : `Clase ${m.numero}`} · ${h(fechaCorta2(m))}</span>
+                <span class="numero">${String(m.numero).padStart(2, "0")}</span>
+                <div><h3>${h(m.titulo)}</h3><span class="pie-mono">${h(m.producto)}</span></div>
+              </a>`).join("")}
+          </div>
+        </div>
+      </section>
+
+      ${panel ? `<section class="seccion clara panel-estudiante"><div class="contenedor">${panel}</div></section>` : ""}
+
+      <section class="seccion oscura centro">
+        <div class="contenedor">
+          <h2 class="titulo-medio" data-split>Un robot propio, de la soldadura a la app</h2>
+          <p class="texto-scrub">Cada semana se apoya en la anterior. Primero lo armás y lo programás, después le diseñás e imprimís una pieza, y al final le pedís a Claude una app que muestra en tiempo real qué está haciendo.</p>
+          <div class="tarjetas-color" data-cascada>
+            <article class="tarjeta-color">
+              ${circulo("c1", "Armá · Soldá · Conectá · Armá · Soldá · Conectá ·")}
+              <p class="gran-num">1</p>
+              <p>Abrís el kit, aprendés a soldar con seguridad y dejás el robot armado, con sus sensores y motores conectados.</p>
+            </article>
+            <article class="tarjeta-color">
+              ${circulo("c2", "Diseñá · Imprimí · Montá · Diseñá · Imprimí · Montá ·")}
+              <p class="gran-num">2</p>
+              <p>Medís con calibre, diseñás una pieza en Tinkercad y en OpenSCAD con Claude, y la imprimís en 3D para tu robot.</p>
+            </article>
+            <article class="tarjeta-color">
+              ${circulo("c3", "Programá · Conectá · Mostrá · Programá · Conectá · Mostrá ·")}
+              <p class="gran-num">3</p>
+              <p>El robot manda sus datos por Bluetooth y vos construís con Claude la app que los muestra en vivo. Después lo presentás.</p>
+            </article>
+          </div>
+          <div class="cifras">
+            <div class="cifra"><b data-count="5">5</b><span>Encuentros</span></div>
+            <div class="cifra"><b data-count="10">10</b><span>Cupos</span></div>
+            <div class="cifra"><b data-count="12,5">12,5</b><span>Horas de práctica</span></div>
+            <div class="cifra"><b data-count="1">1</b><span>Robot que te llevás</span></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="seccion clara centro">
+        <div class="contenedor">
+          <p class="eyebrow" data-reveal>Recorrido</p>
+          <h2 class="titulo-medio" data-split>Clase por clase</h2>
+          <p class="lead" data-reveal>Cada módulo tiene su video tutorial, sus archivos y una tarea corta para la semana.</p>
+          <div class="recorrido-grid">
+            ${MODULOS.map((m) => `
+              <a class="paso" href="${destino(m)}">
+                <span class="pastilla">${m.numero === 0 ? "Previa" : `Clase ${m.numero}`} · ${h(fechaCorta2(m))}</span>
+                <h3>${h(m.titulo)}</h3>
+                <p>${h(m.resumen)}</p>
+              </a>`).join("")}
+          </div>
+        </div>
+      </section>
+
+      <section class="seccion oscura centro">
+        <div class="contenedor">
+          <h2 class="titulo-medio" data-split>Un taller. Todo incluido.</h2>
+          <p class="mono" data-reveal>Cupos limitados · Enero 2027</p>
+          <div class="plan-card" data-reveal>
+            <span class="mono">Encuentros presenciales</span>
+            <p class="gran" data-count="5">5</p>
+            <span class="mono">Lunes de enero · 2 h 30 min cada uno</span>
+            <ul>
+              <li>Robot propio con placa ESP32, sensores y motores (kit SPDB, se abona aparte)</li>
+              <li>Soldadura guiada, con estación propia en cada turno</li>
+              <li>Diseño 3D y una pieza impresa para tu robot</li>
+              <li>App de telemetría construida con Claude</li>
+              <li>Módulos con video, archivos y tareas en esta web</li>
+              <li>Certificado con asistencia a 4 de 5 encuentros</li>
+            </ul>
+            ${u ? `<a class="btn" href="#/plan">Ver el plan completo</a>` : `<a class="btn amarillo" href="#/entrar">Quiero inscribirme</a>`}
+          </div>
+        </div>
+      </section>
+    </div>`;
 }
 
 function vistaPlan() {
@@ -172,7 +260,7 @@ function vistaPlan() {
   vista.innerHTML = `
     <section class="titulo-pagina">
       <p class="eyebrow">${h(CURSO.nombreSitio)} · Plan del curso</p>
-      <h1>${h(CURSO.titulo)}</h1>
+      <h1 data-split>${h(CURSO.titulo)}</h1>
       <p class="lead">${h(CURSO.proposito)}</p>
       <button class="btn chico fantasma" onclick="window.print()">Imprimir o guardar en PDF</button>
     </section>
@@ -213,7 +301,7 @@ function vistaEntrar(mensaje = "") {
   vista.innerHTML = `
     <section class="auth">
       <div class="caja">
-        <h1>Entrar al Club</h1>
+        <h1 data-split>Entrar al Club</h1>
         ${mensaje ? `<p class="nota">${h(mensaje)}</p>` : ""}
         ${demo ? `
           <p class="nota">Estás en <b>modo demo</b>: probá el sitio con cuentas de prueba. Cuando configures Firebase, acá aparece el acceso real.</p>
@@ -283,7 +371,7 @@ async function vistaModulos(id) {
   if (id) return vistaModulo(id);
   const [tareas, mias] = await Promise.all([api.tareas.listar(), api.entregas.mias(estado.usuario.uid)]);
   vista.innerHTML = `
-    <section class="titulo-pagina"><p class="eyebrow">Módulos</p><h1>Clase por clase</h1>
+    <section class="titulo-pagina"><p class="eyebrow">Módulos</p><h1 data-split>Clase por clase</h1>
       <p class="lead">Cada módulo tiene sus videos, sus archivos y la tarea de la semana. Se habilitan a medida que avanza el taller.</p></section>
     <section class="tarjetas">
       ${MODULOS.map((m) => {
@@ -316,7 +404,7 @@ async function vistaModulo(id) {
   const anterior = MODULOS[MODULOS.indexOf(m) - 1], siguiente = MODULOS[MODULOS.indexOf(m) + 1];
   vista.innerHTML = `
     <a class="volver" href="#/modulos">← Todos los módulos</a>
-    <section class="titulo-pagina"><p class="eyebrow">Módulo ${m.numero} · ${h(m.fecha)}</p><h1>${h(m.titulo)}</h1><p class="lead">${h(m.resumen)}</p></section>
+    <section class="titulo-pagina"><p class="eyebrow">Módulo ${m.numero} · ${h(m.fecha)}</p><h1 data-split>${h(m.titulo)}</h1><p class="lead">${h(m.resumen)}</p></section>
     <section class="caja">
       <h2>Video tutorial${vids.length > 1 ? "es" : ""}</h2>
       ${vids.length ? vids.map((v) => {
@@ -358,7 +446,7 @@ async function vistaArchivos() {
   const recursos = await api.recursos.listar();
   const generales = recursos.filter((r) => !r.moduloId);
   vista.innerHTML = `
-    <section class="titulo-pagina"><p class="eyebrow">Repositorio</p><h1>Archivos del curso</h1>
+    <section class="titulo-pagina"><p class="eyebrow">Repositorio</p><h1 data-split>Archivos del curso</h1>
       <p class="lead">Plantillas de código, guías, checklists y links útiles, ordenados por módulo.</p></section>
     ${generales.length ? `<section class="caja"><h2>Generales</h2>${listaArchivos([], generales)}</section>` : ""}
     ${MODULOS.filter((m) => moduloVisible(m.id)).map((m) => {
@@ -381,7 +469,7 @@ async function vistaTareas() {
   const [tareas, mias] = await Promise.all([api.tareas.listar(), api.entregas.mias(u.uid)]);
   const visibles = tareas.filter((t) => t.publicada);
   vista.innerHTML = `
-    <section class="titulo-pagina"><p class="eyebrow">Tareas</p><h1>Trabajo entre clases</h1>
+    <section class="titulo-pagina"><p class="eyebrow">Tareas</p><h1 data-split>Trabajo entre clases</h1>
       <p class="lead">Cada tarea lleva 30 a 45 minutos y prepara la clase siguiente. Podés corregir tu entrega hasta que el docente la revise.</p></section>
     ${visibles.length ? visibles.map((t) => tarjetaTarea(t, mias[t.id])).join("") : `<section class="caja"><p class="tenue">Todavía no hay tareas publicadas.</p></section>`}`;
 
@@ -434,7 +522,7 @@ const PESTANAS_ADMIN = [
 async function vistaAdmin(pestana = "entregas") {
   if (!PESTANAS_ADMIN.some(([k]) => k === pestana)) pestana = "entregas";
   vista.innerHTML = `
-    <section class="titulo-pagina"><p class="eyebrow">Administración</p><h1>Panel del docente</h1></section>
+    <section class="titulo-pagina"><p class="eyebrow">Administración</p><h1 data-split>Panel del docente</h1></section>
     <nav class="pestanas grandes">${PESTANAS_ADMIN.map(([k, t]) => `<a href="#/admin/${k}" class="${k === pestana ? "activa" : ""}">${t}</a>`).join("")}</nav>
     <div id="admin-cuerpo"><div class="cargando">Cargando…</div></div>`;
   const cuerpo = $("#admin-cuerpo");
