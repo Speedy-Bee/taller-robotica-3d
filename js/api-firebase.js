@@ -8,7 +8,7 @@ import {
   getFirestore, doc, getDoc, setDoc, updateDoc, addDoc, deleteDoc, collection,
   getDocs, query, where, serverTimestamp,
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-import { FIREBASE_CONFIG, ADMIN_EMAILS, USAR_STORAGE } from "./config.js?v=2";
+import { FIREBASE_CONFIG, ADMIN_EMAILS, USAR_STORAGE } from "./config.js?v=3";
 
 const app = initializeApp(FIREBASE_CONFIG);
 const auth = getAuth(app);
