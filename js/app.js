@@ -1,6 +1,6 @@
-import { api } from "./api.js?v=4";
-import { CURSO, MODULOS } from "./curso.js?v=4";
-import { CARPETA_ARCHIVOS } from "./config.js?v=4";
+import { api } from "./api.js?v=5";
+import { CURSO, MODULOS } from "./curso.js?v=5";
+import { CARPETA_ARCHIVOS } from "./config.js?v=5";
 
 // ---------- utilidades ----------
 const $ = (sel, raiz = document) => raiz.querySelector(sel);
@@ -145,6 +145,7 @@ async function vistaInicio() {
 
   vista.innerHTML = `
     <section class="hero">
+      <div class="hero-texto">
       <p class="eyebrow">${h(CURSO.subtitulo)} · ${h(CURSO.docente)}</p>
       <h1>${h(CURSO.nombreSitio)}</h1>
       <p class="subtitulo-hero">${h(CURSO.titulo)}</p>
@@ -153,6 +154,8 @@ async function vistaInicio() {
         ${u ? (esEstudiante() ? `<a class="btn" href="#/modulos">Ir a los módulos</a>` : "") : `<a class="btn" href="#/entrar">Entrar o registrarme</a>`}
         <a class="btn fantasma" href="#/plan">Ver el plan completo</a>
       </div>
+      </div>
+      <img class="hero-logo" src="img/logo-speedybee.png" alt="SpeedyBee Electrónica y Robótica" width="900" height="703">
     </section>
     ${panel}
     <section class="caja">
