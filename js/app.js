@@ -1,6 +1,6 @@
-import { api } from "./api.js?v=3";
-import { CURSO, MODULOS } from "./curso.js?v=3";
-import { CARPETA_ARCHIVOS } from "./config.js?v=3";
+import { api } from "./api.js?v=4";
+import { CURSO, MODULOS } from "./curso.js?v=4";
+import { CARPETA_ARCHIVOS } from "./config.js?v=4";
 
 // ---------- utilidades ----------
 const $ = (sel, raiz = document) => raiz.querySelector(sel);
@@ -146,7 +146,8 @@ async function vistaInicio() {
   vista.innerHTML = `
     <section class="hero">
       <p class="eyebrow">${h(CURSO.subtitulo)} · ${h(CURSO.docente)}</p>
-      <h1>${h(CURSO.titulo)}</h1>
+      <h1>${h(CURSO.nombreSitio)}</h1>
+      <p class="subtitulo-hero">${h(CURSO.titulo)}</p>
       <p class="lead">${h(CURSO.proposito)}</p>
       <div class="acciones">
         ${u ? (esEstudiante() ? `<a class="btn" href="#/modulos">Ir a los módulos</a>` : "") : `<a class="btn" href="#/entrar">Entrar o registrarme</a>`}
@@ -167,7 +168,7 @@ function vistaPlan() {
   const tabla = (filas, cab) => `<div class="tabla-scroll"><table>${cab ? `<thead><tr>${cab.map((c) => `<th>${h(c)}</th>`).join("")}</tr></thead>` : ""}<tbody>${filas.map((f) => `<tr>${f.map((c, i) => (i === 0 && !cab ? `<th>${h(c)}</th>` : `<td>${h(c)}</td>`)).join("")}</tr>`).join("")}</tbody></table></div>`;
   vista.innerHTML = `
     <section class="titulo-pagina">
-      <p class="eyebrow">Plan del curso</p>
+      <p class="eyebrow">${h(CURSO.nombreSitio)} · Plan del curso</p>
       <h1>${h(CURSO.titulo)}</h1>
       <p class="lead">${h(CURSO.proposito)}</p>
       <button class="btn chico fantasma" onclick="window.print()">Imprimir o guardar en PDF</button>
@@ -209,7 +210,7 @@ function vistaEntrar(mensaje = "") {
   vista.innerHTML = `
     <section class="auth">
       <div class="caja">
-        <h1>Entrar al taller</h1>
+        <h1>Entrar al Club</h1>
         ${mensaje ? `<p class="nota">${h(mensaje)}</p>` : ""}
         ${demo ? `
           <p class="nota">Estás en <b>modo demo</b>: probá el sitio con cuentas de prueba. Cuando configures Firebase, acá aparece el acceso real.</p>

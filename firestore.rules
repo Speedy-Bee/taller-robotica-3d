@@ -10,7 +10,7 @@ service cloud.firestore {
     function esAdmin() {
       return logueado()
         && request.auth.token.email_verified == true
-        && request.auth.token.email.lower() in ['marceloinformatica@gmail.com'];
+        && request.auth.token.email.lower() in ['marceloinformatica12@gmail.com', 'marceloinformatica@gmail.com'];
     }
 
     function perfil() {

@@ -1,4 +1,6 @@
-# Sitio del taller: Diseño e impresión 3D, Robótica y MicroApps con Claude
+# Club de Verano Tech SpeedyBee
+
+Sitio del taller **Diseño e impresión 3D, Robótica y MicroApps con Claude**.
 
 Web del curso con plan completo, login de estudiantes, panel de administración, módulos con video tutorial, repositorio de archivos y tareas con entregas y devoluciones.
 

@@ -2,6 +2,7 @@
 // Los videos y la visibilidad de cada módulo también se pueden cambiar desde el panel de admin.
 
 export const CURSO = {
+  nombreSitio: "Club de Verano Tech SpeedyBee",
   titulo: "Diseño e impresión 3D, Robótica y MicroApps con Claude",
   subtitulo: "Taller de 5 encuentros · Enero 2027",
   docente: "Marcelo Benítez",
