@@ -1,7 +1,7 @@
 rules_version = '2';
 
 // Reglas de seguridad del sitio del taller.
-// IMPORTANTE: reemplazá TU_EMAIL@gmail.com por tu email de admin (el mismo que en js/config.js).
+// Email de admin: tiene que coincidir con ADMIN_EMAILS en js/config.js.
 service cloud.firestore {
   match /databases/{database}/documents {
 
@@ -10,7 +10,7 @@ service cloud.firestore {
     function esAdmin() {
       return logueado()
         && request.auth.token.email_verified == true
-        && request.auth.token.email.lower() in ['tu_email@gmail.com'];
+        && request.auth.token.email.lower() in ['marceloinformatica@gmail.com'];
     }
 
     function perfil() {

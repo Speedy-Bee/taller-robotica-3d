@@ -16,7 +16,7 @@ export const FIREBASE_CONFIG = {
 };
 
 // 2) Email(s) de administración. Tienen que coincidir con los de firestore.rules.
-export const ADMIN_EMAILS = ["TU_EMAIL@gmail.com"];
+export const ADMIN_EMAILS = ["marceloinformatica@gmail.com"];
 
 // 3) Subida de archivos en las entregas. Requiere Firebase Storage, que exige el plan Blaze.
 //    Dejalo en false si usás el plan gratuito: las entregas se hacen con link y texto.
