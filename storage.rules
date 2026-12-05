@@ -6,7 +6,7 @@ service firebase.storage {
     function esAdmin() {
       return request.auth != null
         && request.auth.token.email_verified == true
-        && request.auth.token.email.lower() in ['marceloinformatica12@gmail.com', 'marceloinformatica@gmail.com'];
+        && request.auth.token.email.lower() in ['marceloinformatica12@gmail.com', 'marceloinformatica@gmail.com', 'paolacabral.8292@gmail.com'];
     }
     match /entregas/{uid}/{tareaId}/{archivo} {
       allow read: if esAdmin() || (request.auth != null && request.auth.uid == uid);

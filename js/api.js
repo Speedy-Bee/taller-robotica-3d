@@ -1,9 +1,9 @@
 // Elige la capa de datos: Firebase si está configurado, o el modo demo.
-import { FIREBASE_CONFIG } from "./config.js?v=6";
+import { FIREBASE_CONFIG } from "./config.js?v=7";
 
 const forzarDemo = new URLSearchParams(location.search).has("demo");
 const configurado = !!FIREBASE_CONFIG.apiKey && !!FIREBASE_CONFIG.projectId;
 
 export const api = (configurado && !forzarDemo)
-  ? (await import("./api-firebase.js?v=6")).api
-  : (await import("./api-demo.js?v=6")).api;
+  ? (await import("./api-firebase.js?v=7")).api
+  : (await import("./api-demo.js?v=7")).api;

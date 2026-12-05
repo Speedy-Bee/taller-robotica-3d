@@ -1,7 +1,7 @@
-import { api } from "./api.js?v=6";
-import { CURSO, MODULOS } from "./curso.js?v=6";
-import { CARPETA_ARCHIVOS } from "./config.js?v=6";
-import { animar } from "./animaciones.js?v=6";
+import { api } from "./api.js?v=7";
+import { CURSO, MODULOS } from "./curso.js?v=7";
+import { CARPETA_ARCHIVOS } from "./config.js?v=7";
+import { animar } from "./animaciones.js?v=7";
 
 // ---------- utilidades ----------
 const $ = (sel, raiz = document) => raiz.querySelector(sel);
