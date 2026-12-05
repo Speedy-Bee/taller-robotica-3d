@@ -66,6 +66,8 @@ En **`js/config.js`**, poné tu email en `ADMIN_EMAILS` (el mismo que en las reg
 
 **Cambiar textos, fechas o la agenda:** todo el contenido del plan está en `js/curso.js`.
 
+**Después de cambiar un archivo `.js` o `.css`:** subí en 1 el número `?v=` de todos los `import` de `js/` y de `index.html` (por ejemplo de `?v=2` a `?v=3`). Así los navegadores no usan la versión vieja guardada en caché.
+
 **Ver el sitio en modo demo** (por ejemplo, para mostrarlo): agregá `?demo` a la dirección.
 
 ---
