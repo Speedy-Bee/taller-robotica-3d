@@ -7,12 +7,12 @@
 //    Estos datos son públicos por diseño: la seguridad la dan las reglas de Firestore.
 //    Mientras apiKey esté vacío, el sitio funciona en MODO DEMO (datos de prueba guardados en tu navegador).
 export const FIREBASE_CONFIG = {
-  apiKey: "",
-  authDomain: "",
-  projectId: "",
-  storageBucket: "",
-  messagingSenderId: "",
-  appId: "",
+  apiKey: "AIzaSyBKFmSKg_CSlQIf7N1CHeFQhpuxkkAlIXk",
+  authDomain: "taller-robotica-3d.firebaseapp.com",
+  projectId: "taller-robotica-3d",
+  storageBucket: "taller-robotica-3d.firebasestorage.app",
+  messagingSenderId: "981885755340",
+  appId: "1:981885755340:web:d9f1f96a01839f40634769",
 };
 
 // 2) Email(s) de administración. Tienen que coincidir con los de firestore.rules.
